@@ -24,6 +24,7 @@ vim.o.ignorecase = true
 vim.o.smartcase = true
 vim.o.scrolloff = 8
 vim.o.wrap = true
+vim.opt.diffopt:append("algorithm:histogram") -- match git's diff.algorithm
 
 -- Disable unused providers
 vim.g.loaded_perl_provider = 0

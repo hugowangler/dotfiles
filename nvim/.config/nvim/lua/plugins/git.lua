@@ -39,4 +39,31 @@ return {
             { "<leader>gs", "<cmd>Git<CR>", desc = "Git status" },
         },
     },
+    {
+        -- Maintained fork of sindrets/diffview.nvim, which stopped in 2024.
+        "dlyongemallo/diffview-plus.nvim",
+        version = "*",
+        cmd = { "DiffviewOpen", "DiffviewToggle", "DiffviewFileHistory", "DiffviewClose" },
+        keys = {
+            { "<leader>gd", "<cmd>DiffviewToggle<CR>", desc = "Diff uncommitted changes" },
+            { "<leader>gD", "<cmd>DiffviewOpen origin/HEAD...HEAD --imply-local<CR>", desc = "Diff branch vs default" },
+            { "<leader>gh", "<cmd>DiffviewFileHistory %<CR>", desc = "File history" },
+            { "<leader>gH", "<cmd>DiffviewFileHistory<CR>", desc = "Branch history" },
+            { "<leader>gh", ":DiffviewFileHistory<CR>", mode = "x", desc = "Selection history" },
+        },
+        opts = {
+            enhanced_diff_hl = true,
+            keymaps = {
+                view = {
+                    { "n", "q", "<cmd>DiffviewClose<CR>", { desc = "Close diffview" } },
+                },
+                file_panel = {
+                    { "n", "q", "<cmd>DiffviewClose<CR>", { desc = "Close diffview" } },
+                },
+                file_history_panel = {
+                    { "n", "q", "<cmd>DiffviewClose<CR>", { desc = "Close diffview" } },
+                },
+            },
+        },
+    },
 }
