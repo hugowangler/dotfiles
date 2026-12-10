@@ -1,0 +1,16 @@
+git:
+  # Cycle renderers with `|`. delta reads the [delta] section of the git
+  # config (line numbers on); --paging=never overrides its paging = always,
+  # which would block lazygit. {{colorScheme}} is the terminal's dark/light.
+  # Clicking a line number opens that line in the editor.
+  diffRenderers:
+    - name: delta
+      command: >-
+        delta --{{colorScheme}} --paging=never
+        --hyperlinks --hyperlinks-file-link-format="lazygit-edit://{path}:{line}"
+        {{if gt .width 160}}--side-by-side{{end}}
+    - type: rawGit
+      name: color-words
+      args: [--color-words]
+    - type: rawGit
+      name: default

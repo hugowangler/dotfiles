@@ -33,6 +33,9 @@ changes are config-only and deploy to `$HOME` with GNU Stow.
 - `herdr/` -> `$HOME/.config/herdr/config.toml`; only the file is stowed because
   herdr keeps sockets, logs, and `session.json` in that directory.
 - `idea/` -> `$HOME/.ideavimrc`; kept as IdeaVim reference config.
+- `lazygit/` -> `$HOME/.config/lazygit/config.yml` (lazygit reads it there
+  because `XDG_CONFIG_HOME` is set; otherwise macOS uses
+  `~/Library/Application Support/lazygit`).
 - `nvim/` -> `$HOME/.config/nvim/`; Lua config plus committed `lazy-lock.json`.
 - `nix/` -> `$HOME/.config/nix/nix.conf`.
 - `opencode/` -> `$HOME/.config/opencode/opencode.json`.
@@ -43,7 +46,7 @@ changes are config-only and deploy to `$HOME` with GNU Stow.
 
 ```sh
 stow -d "$HOME/dotfiles" -t "$HOME" zsh
-stow -d "$HOME/dotfiles" -t "$HOME" bin claude ghostty git herdr idea nvim nix opencode tmux zsh
+stow -d "$HOME/dotfiles" -t "$HOME" bin claude ghostty git herdr idea lazygit nvim nix opencode tmux zsh
 stow -d "$HOME/dotfiles" -t "$HOME" -n -v zsh
 ```
 
@@ -132,8 +135,10 @@ nvim +"Lazy sync" +qall
 - GPG signing is enabled by default.
 - GitHub HTTPS URLs are rewritten to SSH.
 - Pulls are fast-forward only.
-- Difftastic is the default diff viewer, so use `git diff --no-ext-diff` or the
-  `gdd`/`gdds` aliases when a standard patch diff is needed.
+- `core.pager` is delta (configured under `[delta]`); there is no external diff
+  tool, so `git diff` piped or run without a TTY is a plain patch.
+- lazygit renders diffs through delta too (`git.diffRenderers`); `|` cycles
+  to git's `--color-words` and plain diffs.
 
 ## Commits
 
