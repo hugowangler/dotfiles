@@ -1,0 +1,1 @@
+{ "place": "none", "title": "tmux keys", "overlay": { "kind": "window", "frame": "none", "key": "tmux-keys", "keep": true } }

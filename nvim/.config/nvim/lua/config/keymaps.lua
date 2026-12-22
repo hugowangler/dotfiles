@@ -81,6 +81,11 @@ map("n", "<C-w>K", "<C-w>5-", { desc = "Resize up" })
 
 -- Sessionizer: herdr popup via prefix+f binding, or tmux popup
 map("n", "<C-f>", function()
+    if vim.env.HC_TERMINAL_ID and not vim.env.TMUX then
+        -- Herdr app: its tmux-keys mod opens the popup (same as ctrl-a f)
+        vim.system({ "herdr-app", "do", "tmux-keys.sessionizer" }, { detach = true })
+        return
+    end
     if vim.env.HERDR_PANE_ID and not vim.env.TMUX then
         -- herdr has no CLI popup, so run it in a floating terminal instead
         local width = math.floor(vim.o.columns * 0.8)

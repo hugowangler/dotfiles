@@ -24,14 +24,18 @@ changes are config-only and deploy to `$HOME` with GNU Stow.
 ## Packages
 
 - `bin/` -> `$HOME/.local/bin/`; contains `tmux-sessionizer`, `tmux-equalize-panes`,
-  `herdr-navigate`, `herdr-split`, `herdr-sessionizer`, `herdr-rename-tab`, and
-  `herdr-equalize-panes`.
+  `herdr-navigate`, `herdr-split`, `herdr-sessionizer`, `herdr-rename-tab`,
+  `herdr-equalize-panes`, and `herdr-app-sessionizer`.
 - `claude/` -> `$HOME/.claude/themes/`; Claude Code custom themes only (select
   with `/theme`). Settings and state in `$HOME/.claude` stay unmanaged.
 - `ghostty/` -> `$HOME/.config/ghostty/config`.
 - `git/` -> `$HOME/.config/git/config`.
 - `herdr/` -> `$HOME/.config/herdr/config.toml`; only the file is stowed because
   herdr keeps sockets, logs, and `session.json` in that directory.
+- `herdr-app/` -> `$HOME/.config/herdr-app/`; the Herdr desktop app's
+  `keys.json`, `themes/tokyo-night.json`, `AGENTS.local.md`, and the
+  `tmux-keys` and `tmux-prefix` mods. The rest of that directory (settings,
+  layouts, shipped mods, state) belongs to the app and stays unmanaged.
 - `idea/` -> `$HOME/.ideavimrc`; kept as IdeaVim reference config.
 - `lazygit/` -> `$HOME/.config/lazygit/config.yml` (lazygit reads it there
   because `XDG_CONFIG_HOME` is set; otherwise macOS uses
@@ -46,7 +50,7 @@ changes are config-only and deploy to `$HOME` with GNU Stow.
 
 ```sh
 stow -d "$HOME/dotfiles" -t "$HOME" zsh
-stow -d "$HOME/dotfiles" -t "$HOME" bin claude ghostty git herdr idea lazygit nvim nix opencode tmux zsh
+stow -d "$HOME/dotfiles" -t "$HOME" bin claude ghostty git herdr herdr-app idea lazygit nvim nix opencode tmux zsh
 stow -d "$HOME/dotfiles" -t "$HOME" -n -v zsh
 ```
 
@@ -129,6 +133,52 @@ nvim +"Lazy sync" +qall
   `herdr/plugins/last-workspace/`, which Stow ignores. Register it once per
   machine with `herdr plugin link "$HOME/dotfiles/herdr/plugins/last-workspace"`.
 - Validate with `herdr config check`; reload with `herdr server reload-config`.
+
+## Herdr App
+
+The desktop app (`herdr-app`, terminals run by `hc`) is a separate program
+from the `herdr` TUI and does not read `config.toml`. Run `herdr-app --skill`
+and read `$HOME/.config/herdr-app/AGENTS.md` before changing its config.
+
+- `keys.json` accepts key sequences (`ctrl-a v`) but shows no hint and times
+  out after about a second, and it cannot run shell commands, so two local
+  mods carry the tmux-style binds. Shipped layouts and mods are read-only;
+  nothing here clones or edits them.
+- `mods/tmux-prefix`: `ctrl-a` opens it as a popup and the next key runs a
+  binding from the table in its `main.js` (`ctrl-a ?` lists them). Prefix
+  bindings go in that table, direct keys in `keys.json`.
+- `mods/tmux-keys`: draws nothing; runs as a kept, frameless overlay window so
+  `keys.json` can reach it as `tmux-keys.<command>`. It does vim-aware
+  `ctrl-h/j/k/l`, split left/up (split then swap), last space/pane, the
+  sessionizer popup, and the New worktree dialog (`ctrl-a G`, the TUI's
+  `prefix+shift+g`). Start it once per machine with
+  `herdr-app do mod.open --name tmux-keys`.
+- The mod hands keys to vim/nvim/fzf with the `terminal.send_key` command
+  (app 0.1.19+), which uses the typing connection. Do not use `hc keys` for
+  this: it holds a key until typing in that terminal has paused (up to ~3 s).
+  Upstream: herdrdev/herdr-app PR 1554 (issues 679 and 745) would add
+  per-program sections to `keys.json`.
+- `cmd-h/j/k/l` split directly (Ghostty maps the same keys to tmux's `M-hjkl`),
+  so `cmd-h` no longer hides the app.
+- `ctrl-a f` (and nvim `<C-f>`) runs `herdr-app-sessionizer` in a popup
+  terminal: the same search paths as tmux-sessionizer, then show or create the
+  space.
+- nvim detects the app by `$HC_TERMINAL_ID` and checks it before
+  `$HERDR_PANE_ID`, which app terminals can inherit stale from the TUI.
+- The theme is a per-layout pick, not a file setting: run
+  `herdr-app do app.theme --name tokyo-night` once per machine.
+- A theme file's top-level colors only style the terminals. The sidebar, bars,
+  borders and panel text are derived from them as neutral greys unless the
+  file's `colors` block names them (`chrome`, `canvas`, `border`, `muted`,
+  `dim`, ...; `theme()` in the app's `AGENTS.md` lists every name).
+- The app writes `gpui-kit.d.ts` and `jsconfig.json` into every mod folder,
+  through the Stow symlink too; they are gitignored.
+- `keys.json` reloads live. Theme and mod edits do not: the app watches its own
+  folder and never sees a save that lands in this repo. After changing a mod
+  run `herdr-app check "$HOME/.config/herdr-app/mods/<name>"`, then
+  `touch -h "$HOME/.config/herdr-app/mods/<name>"` to make the app reload it,
+  then `herdr-app status` for errors. After changing the theme run
+  `touch -h "$HOME/.config/herdr-app/themes/tokyo-night.json"`.
 
 ## Git Config
 
