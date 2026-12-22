@@ -1,11 +1,11 @@
 # Local setup
 
-`keys.json`, `themes/tokyo-night.json`, `mods/tmux-keys/`, `mods/tmux-prefix/`
-and this file are symlinks into `~/dotfiles/herdr-app/` (GNU Stow). Edit them
+`keys.json`, `themes/tokyo-night.json`, `layouts/tmux.json`, `mods/tmux-keys/`,
+`mods/tmux-prefix/`, `mods/tmux-tabs/`, `mods/tmux-toast/` and this file are symlinks into `~/dotfiles/herdr-app/` (GNU Stow). Edit them
 there or here, it is the same file. Everything else in this folder is the
 app's own and unmanaged.
 
-`keys.json` still reloads live. The theme and the two mods do not: a save lands
+`keys.json` still reloads live. The theme and the mods do not: a save lands
 in `~/dotfiles`, which the app does not watch. After editing one, run
 `touch -h ~/.config/herdr-app/mods/<name>` (or
 `touch -h ~/.config/herdr-app/themes/tokyo-night.json`) to reload it, then
@@ -26,4 +26,7 @@ The keys mirror the tmux and herdr TUI config in the same dotfiles:
   a kept, frameless window; `keys.json` reaches it as `tmux-keys.<command>`.
   If those keys do nothing, it is not running:
   `herdr-app do mod.open --name tmux-keys` (once; it is kept across restarts).
-- The theme is a pick on the `main` layout: `herdr-app do app.theme --name tokyo-night`.
+- The `tmux` layout is a clone of `main` with `mods/tmux-tabs` (a clone of
+  `sheet-tabs`) as its tab bar, which numbers the tabs, and
+  `mods/tmux-toast` as its `"toast"`, which shows notifications bottom-left.
+- The theme is a pick on the `tmux` layout: `herdr-app do app.theme --name tokyo-night`.
