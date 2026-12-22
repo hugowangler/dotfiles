@@ -166,6 +166,19 @@ export GITHUB_TOKEN_MCP="$(gh auth token 2>/dev/null)"
 export CONTEXT7_API_KEY="$(security find-generic-password -a "$USER" -s context7-api-key -w 2>/dev/null)"
 
 # Prompt
+# Blank line between prompts, but not at the top of a new or cleared terminal.
+# Replaces starship's add_newline, which cannot skip the first one.
+: "${_prompt_at_top=1}"
+function _prompt_newline() {
+  (( _prompt_at_top )) || print
+  _prompt_at_top=0
+}
+function _prompt_track_clear() {
+  [[ "$1" == (clear|reset) ]] && _prompt_at_top=1
+  return 0
+}
+add-zsh-hook precmd _prompt_newline
+add-zsh-hook preexec _prompt_track_clear
 eval "$(starship init zsh)"
 
 # bun completions

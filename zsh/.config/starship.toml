@@ -1,5 +1,8 @@
 "$schema" = 'https://starship.rs/config-schema.json'
 
+# .zshrc prints the blank line between prompts instead
+add_newline = false
+
 format = """
 $username\
 $hostname\
