@@ -32,10 +32,9 @@ changes are config-only and deploy to `$HOME` with GNU Stow.
   herdr keeps sockets, logs, and `session.json` in that directory.
 - `herdr-app/` -> `$HOME/.config/herdr-app/`; the Herdr desktop app's
   `keys.json`, `themes/tokyo-night.json`, `layouts/tmux.json`,
-  `AGENTS.local.md`, and the `tmux-keys`, `tmux-prefix`, `tmux-tabs` and
-  `tmux-toast` mods.
-  The rest of that directory (settings, shipped layouts and mods, state)
-  belongs to the app and stays unmanaged.
+  `AGENTS.local.md`, and the `tmux-keys`, `tmux-picker`, `tmux-prefix`,
+  `tmux-tabs` and `tmux-toast` mods. The rest of that directory (settings,
+  shipped layouts and mods, state) belongs to the app and stays unmanaged.
 - `idea/` -> `$HOME/.ideavimrc`; kept as IdeaVim reference config.
 - `lazygit/` -> `$HOME/.config/lazygit/config.yml` (lazygit reads it there
   because `XDG_CONFIG_HOME` is set; otherwise macOS uses

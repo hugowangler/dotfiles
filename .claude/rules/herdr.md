@@ -54,6 +54,13 @@ and read `$HOME/.config/herdr-app/AGENTS.md` before changing its config.
   419), so `layouts/tmux.json` sets `"toast": "tmux-toast"` and the mod reopens
   each one as a frameless window. Other layouts keep the stock toast. Post a
   sample with `herdr-app do mod.open --name tmux-toast`.
+- `mods/tmux-picker`: "go to" on `ctrl-a w`, `ctrl-a g` and `cmd-p`, instead of
+  the shipped `picker`, which lists unnamed tabs as `1` and does not search
+  titles (herdr-app issues 1679 and 1930). One row per tab, titled as in the tab
+  bar; `ctrl-j/k` move. Tabs that need you come first, then the last used, which
+  `tmux-keys` records in shared `tmux-keys.recent`. It reads keys itself because
+  a text field may keep `ctrl-k`. `rows.js` has the search and the title rule,
+  copied from `tmux-tabs/main.js`: keep the two in step.
 - `mods/tmux-prefix`: `ctrl-a` opens it as a popup and the next key runs a
   binding from the table in its `main.js` (`ctrl-a ?` lists them). Prefix
   bindings go in that table, direct keys in `keys.json`.

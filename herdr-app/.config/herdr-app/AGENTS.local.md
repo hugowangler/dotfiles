@@ -1,7 +1,7 @@
 # Local setup
 
 `keys.json`, `themes/tokyo-night.json`, `layouts/tmux.json`, `mods/tmux-keys/`,
-`mods/tmux-prefix/`, `mods/tmux-tabs/`, `mods/tmux-toast/` and this file are symlinks into `~/dotfiles/herdr-app/` (GNU Stow). Edit them
+`mods/tmux-picker/`, `mods/tmux-prefix/`, `mods/tmux-tabs/`, `mods/tmux-toast/` and this file are symlinks into `~/dotfiles/herdr-app/` (GNU Stow). Edit them
 there or here, it is the same file. Everything else in this folder is the
 app's own and unmanaged.
 
@@ -26,6 +26,8 @@ The keys mirror the tmux and herdr TUI config in the same dotfiles:
   a kept, frameless window; `keys.json` reaches it as `tmux-keys.<command>`.
   If those keys do nothing, it is not running:
   `herdr-app do mod.open --name tmux-keys` (once; it is kept across restarts).
+- `ctrl-a w`, `ctrl-a g` and `cmd-p` open `mods/tmux-picker` (go to a tab by
+  space or title, keyboard only) instead of the shipped `picker`.
 - The `tmux` layout is a clone of `main` with `mods/tmux-tabs` (a clone of
   `sheet-tabs`) as its tab bar, which numbers the tabs, and
   `mods/tmux-toast` as its `"toast"`, which shows notifications bottom-left.

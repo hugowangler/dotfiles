@@ -13,7 +13,7 @@
 //                              prefix G), for the focused pane's repo
 
 import { View, div } from "gpui-kit";
-import { nextCommand, focused, panes, spaces, terminals, run, hc, home, openOverlay, notify, checking } from "herdr";
+import { nextCommand, focused, panes, spaces, terminals, run, hc, home, openOverlay, notify, checking, shared, setShared } from "herdr";
 
 const VIM = /^g?\.?(view|l?n?vim?x?|fzf)(diff)?(-wrapped)?$/i;
 const CTRL = { left: "ctrl-h", down: "ctrl-j", up: "ctrl-k", right: "ctrl-l" };
@@ -40,6 +40,9 @@ export default class TmuxKeys extends View {
     if (f.space !== this.spaces[0]) this.spaces = [f.space, this.spaces[0]];
     const current = this.panes[f.tab]?.[0] ?? null;
     if (f.pane && f.pane !== current) this.panes[f.tab] = [f.pane, current];
+    // tmux-picker lists the last used tabs first.
+    const recent = shared("tmux-keys.recent") ?? [];
+    if (f.tab && f.tab !== recent[0] && !checking()) setShared("tmux-keys.recent", [f.tab, ...recent.filter((id) => id !== f.tab)].slice(0, 50));
     return f;
   }
 
