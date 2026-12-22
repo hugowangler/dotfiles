@@ -1,1 +1,36 @@
-{ "place": "none", "title": "tmux keys", "overlay": { "kind": "window", "frame": "none", "key": "tmux-keys", "keep": true } }
+{
+  "place": "none",
+  "title": "tmux keys",
+  "overlay": {
+    "kind": "window",
+    "frame": "none",
+    "key": "tmux-keys",
+    "keep": true
+  },
+  "palette": [
+    {
+      "title": "Sessionizer",
+      "command": "tmux-keys.sessionizer",
+      "group": "tmux keys",
+      "words": "repo project directory switch space"
+    },
+    {
+      "title": "New worktree",
+      "command": "tmux-keys.new-worktree",
+      "group": "tmux keys",
+      "words": "git branch"
+    },
+    {
+      "title": "Last space",
+      "command": "tmux-keys.last-space",
+      "group": "tmux keys",
+      "words": "previous toggle"
+    },
+    {
+      "title": "Last pane",
+      "command": "tmux-keys.last-pane",
+      "group": "tmux keys",
+      "words": "previous toggle"
+    }
+  ]
+}

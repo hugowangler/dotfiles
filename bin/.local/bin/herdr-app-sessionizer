@@ -16,9 +16,10 @@ TS_SEARCH_PATHS=("${TS_SEARCH_PATHS[@]}" "${TS_EXTRA_SEARCH_PATHS[@]}")
 
 spaces=$(herdr-app ls)
 
+# Prints "<space id>\t<label>" for open spaces and "\t<path>" for directories.
 function find_dirs() {
   # Open spaces first, excluding the shown one
-  jq -r '.spaces[] | select(.active | not) | "[HERDR] \(.name)"' <<<"$spaces"
+  jq -r '.spaces[] | select(.active | not) | "\(.id)\t[HERDR] \(.name)  \(.folder // "")"' <<<"$spaces"
 
   # Entries may end with :depth, like tmux-sessionizer; :0 means the dir itself
   local entry path depth
@@ -32,33 +33,32 @@ function find_dirs() {
     fi
     [[ -d "$path" ]] || continue
     if [[ "$depth" == 0 ]]; then
-      echo "${path%/}"
+      printf '\t%s\n' "${path%/}"
     else
-      find "$path" -mindepth 1 -maxdepth "$depth" -path '*/.git' -prune -o -type d -print
+      find "$path" -mindepth 1 -maxdepth "$depth" -path '*/.git' -prune -o -type d -print | sed $'s/^/\t/'
     fi
   done
 }
 
+space_id=""
 if [[ -n "$1" ]]; then
   selected="$1"
 else
-  selected=$(find_dirs | fzf)
+  IFS= read -r line < <(find_dirs | fzf --delimiter=$'\t' --with-nth=2)
+  space_id="${line%%$'\t'*}"
+  selected="${line#*$'\t'}"
 fi
 [[ -n "$selected" ]] || exit 0
 
-if [[ "$selected" =~ ^\[HERDR\]\ (.+)$ ]]; then
-  name="${BASH_REMATCH[1]}"
-  selected=""
-else
+if [[ -z "$space_id" ]]; then
   selected="${selected%/}"
-  name=$(basename "$selected")
+  # Match on the folder, not the name: repos in different paths can share one
+  space_id=$(jq -r --arg folder "$selected" \
+    'first(.spaces[] | select(.machine == null and .folder == $folder) | .id) // empty' <<<"$spaces")
 fi
-
-space_id=$(jq -r --arg name "$name" --arg folder "$selected" \
-  'first(.spaces[] | select(.folder == $folder or .name == $name) | .id) // empty' <<<"$spaces")
 
 if [[ -n "$space_id" ]]; then
   herdr-app do space.select --id "$space_id" >/dev/null
-elif [[ -n "$selected" ]]; then
-  herdr-app do space.new --name "$name" --folder "$selected" >/dev/null
+else
+  herdr-app do space.new --name "$(basename "$selected")" --folder "$selected" >/dev/null
 fi

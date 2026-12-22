@@ -151,7 +151,8 @@ and read `$HOME/.config/herdr-app/AGENTS.md` before changing its config.
   `keys.json` can reach it as `tmux-keys.<command>`. It does vim-aware
   `ctrl-h/j/k/l`, split left/up (split then swap), last space/pane, the
   sessionizer popup, and the New worktree dialog (`ctrl-a G`, the TUI's
-  `prefix+shift+g`). Start it once per machine with
+  `prefix+shift+g`). Its `mod.json` lists the last four in the command
+  palette. Start it once per machine with
   `herdr-app do mod.open --name tmux-keys`.
 - The mod hands keys to vim/nvim/fzf with the `terminal.send_key` command
   (app 0.1.19+), which uses the typing connection. Do not use `hc keys` for
@@ -162,7 +163,7 @@ and read `$HOME/.config/herdr-app/AGENTS.md` before changing its config.
   so `cmd-h` no longer hides the app.
 - `ctrl-a f` (and nvim `<C-f>`) runs `herdr-app-sessionizer` in a popup
   terminal: the same search paths as tmux-sessionizer, then show or create the
-  space.
+  space. Directories match open spaces by folder, not by name.
 - nvim detects the app by `$HC_TERMINAL_ID` and checks it before
   `$HERDR_PANE_ID`, which app terminals can inherit stale from the TUI.
 - The theme is a per-layout pick, not a file setting: run
