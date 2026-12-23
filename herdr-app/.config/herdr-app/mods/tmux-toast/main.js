@@ -8,17 +8,26 @@
 
 import { View, div, image } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { props, openOverlay, closeOverlay, notify, run, theme, checking } from "herdr";
+import { props, openOverlay, closeOverlay, notify, run, theme, checking, layout, settings } from "herdr";
 
-// Window pixels, which the zoom does not scale; WIDTH is scaled.
+// Window pixels, which the zoom does not scale; widths are scaled.
 const MARGIN = 12;
 const GAP = 8;
-const WIDTH = 360;
+const SIDEBAR_WIDTH = 268;
 const TIMEOUT = 6000;
 const DOT = { error: "blocked", warning: "working", success: "done", info: "accent" };
 
 // Toasts on screen, overlay id -> top edge, so a new one goes above them.
 const shown = new Map();
+
+// Fits the sidebar with a margin on both sides. Folded to a rail (under 160) or
+// hidden, it has no room for text, so its default width stands in.
+function toastWidth() {
+  const sidebar = layout()?.children?.find((node) => node.id === "sidebar");
+  const px = sidebar?.size?.px;
+  const width = !sidebar?.hidden && px >= 160 ? px : SIDEBAR_WIDTH;
+  return width - (2 * MARGIN) / (settings().zoom ?? 1);
+}
 
 export default class TmuxToast extends View {
   init(_props, cx) {
@@ -40,7 +49,7 @@ export default class TmuxToast extends View {
     const bottom = window.viewport_size().height - MARGIN;
     let top = Math.min(bottom + GAP, ...shown.values()) - GAP - height;
     if (top < MARGIN) top = Math.max(MARGIN, bottom - height);
-    const id = openOverlay({ mod: "tmux-toast", kind: "window", frame: "none", width: WIDTH, at: { x: MARGIN, y: top }, props: p });
+    const id = openOverlay({ mod: "tmux-toast", kind: "window", frame: "none", width: toastWidth(), at: { x: MARGIN, y: top }, props: p });
     if (p.stage === "shown") shown.set(id, top);
   }
 
@@ -60,10 +69,10 @@ export default class TmuxToast extends View {
     const toast = h_flex()
       .id("toast")
       .w_full()
-      .min_h(60)
-      .px(16)
-      .py(12)
-      .gap(12)
+      .min_h(48)
+      .px(12)
+      .py(10)
+      .gap(10)
       .items_center()
       .bg(t.popover)
       .border_1()
